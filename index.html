@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profil Saya & My Love</title>
+
+    <!-- ===== FONT & ICON ===== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+    <!-- ===== DEPENDENSI DARI FILE KAMU ===== -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.1/css/lightgallery.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+
+    <!-- ===== CSS FILE KAMU (jika ada) ===== -->
+    <link rel="stylesheet" href="style.css" />
+
+    <style>
+        /* ===== STYLE DARI FILE UTAMA (minimalis) ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f1f5f9;
+            color: #0f172a;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .app {
+            max-width: 1000px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 40px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.05), 0 10px 30px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
+            position: relative;
+            transition: box-shadow 0.3s;
+        }
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            border-bottom: 1px solid #edf2f7;
+            background: #ffffff;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            letter-spacing: -0.02em;
+            color: #0f172a;
+        }
+        .brand i { color: #3b82f6; font-size: 1.2rem; }
+        .hamburger {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            color: #1e293b;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 12px;
+            transition: background 0.2s, transform 0.2s;
+            line-height: 1;
+        }
+        .hamburger:hover { background: #f1f5f9; transform: scale(0.95); }
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.3);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            z-index: 999;
+        }
+        .menu-overlay.open { visibility: visible; opacity: 1; }
+        .menu-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 280px;
+            max-width: 75%;
+            height: 100%;
+            background: #ffffff;
+            box-shadow: -10px 0 40px rgba(0, 0, 0, 0.08);
+            padding: 40px 28px;
+            transform: translateX(100%);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .menu-overlay.open .menu-panel { transform: translateX(0); }
+        .menu-panel .close-btn {
+            align-self: flex-end;
+            background: none;
+            border: none;
+            font-size: 1.6rem;
+            color: #64748b;
+            cursor: pointer;
+            margin-bottom: 28px;
+            padding: 4px 8px;
+            border-radius: 10px;
+            transition: background 0.2s;
+        }
+        .menu-panel .close-btn:hover { background: #f1f5f9; }
+        .menu-panel .menu-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .menu-panel .nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+        }
+        .menu-panel .nav-btn {
+            background: transparent;
+            border: none;
+            padding: 14px 18px;
+            border-radius: 16px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #1e293b;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .menu-panel .nav-btn i {
+            width: 22px;
+            color: #94a3b8;
+            font-size: 1.1rem;
+            transition: color 0.2s;
+        }
+        .menu-panel .nav-btn:hover { background: #f1f5f9; color: #0f172a; }
+        .menu-panel .nav-btn:hover i { color: #3b82f6; }
+        .menu-panel .nav-btn.active {
+            background: #0f172a;
+            color: #ffffff;
+        }
+        .menu-panel .nav-btn.active i { color: #ffffff; }
+        .menu-panel .nav-btn .badge {
+            margin-left: auto;
+            background: #e9edf2;
+            color: #475569;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 40px;
+        }
+        .menu-panel .nav-btn.active .badge {
+            background: #334155;
+            color: #e2e8f0;
+        }
+        .pages-container {
+            padding: 36px 32px 44px;
+            background: #ffffff;
+        }
+        .page {
+            display: none;
+            animation: fadeUp 0.4s ease forwards;
+        }
+        .page.active { display: block; }
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(14px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== STYLE UNTUK HALAMAN 1 (PROFIL) ===== */
+        .hero-avatar {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .avatar-circle {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.4rem;
+            font-weight: 600;
+            color: #1e293b;
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.12);
+            flex-shrink: 0;
+        }
+        .hero-title h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.2;
+            color: #0f172a;
+        }
+        .hero-title .sub {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #64748b;
+            margin-top: 2px;
+        }
+        .hero-desc {
+            background: #f8fafc;
+            border-radius: 24px;
+            padding: 24px 28px;
+            margin: 8px 0 4px;
+            border: 1px solid #f0f4f9;
+        }
+        .hero-desc p {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #1e293b;
+        }
+        .achievement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px;
+            margin-top: 10px;
+        }
+        .achievement-card {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 16px 18px;
+            border: 1px solid #f0f4f9;
+            transition: background 0.2s, transform 0.15s;
+            text-decoration: none;
+            display: block;
+            color: inherit;
+        }
+        .achievement-card:hover {
+            background: #f1f5f9;
+            transform: translateY(-2px);
+        }
+        .achievement-card .ach-icon { font-size: 1.2rem; color: #3b82f6; margin-bottom: 6px; }
+        .achievement-card .ach-title { font-weight: 600; font-size: 0.95rem; color: #0f172a; }
+        .achievement-card .ach-desc { font-size: 0.85rem; color: #64748b; margin-top: 2px; }
+
+        /* ===== STYLE UNTUK HALAMAN 2 (KONTEN DARI KAMU) ===== */
+        /* Biarkan Tailwind dan style.css menangani tampilan kontenmu */
+        /* Tapi kita tambahkan sedikit reset agar tidak bentrok */
+        #page2 {
+            padding: 0;
+            background: transparent;
+        }
+        #page2 * {
+            /* Biarkan gaya dari Tailwind dan style.css berlaku */
+        }
+        /* Pastikan canvas dan video tidak overflow */
+        #page2 canvas#sakura-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        #page2 header {
+            position: relative;
+            z-index: 1;
+        }
+        /* Atur ulang beberapa style agar tidak bentrok dengan app */
+        #page2 .app {
+            box-shadow: none;
+            border-radius: 0;
+            background: transparent;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .app-header { padding: 16px 20px; }
+            .pages-container { padding: 24px 18px 32px; }
+            .hero-title h1 { font-size: 1.7rem; }
+            .avatar-circle { width: 64px; height: 64px; font-size: 1.8rem; }
+            .hero-desc { padding: 18px 20px; }
+            .achievement-grid { grid-template-columns: 1fr 1fr; }
+            .menu-panel { width: 260px; padding: 32px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app">
+
+    <!-- HEADER dengan hamburger -->
+    <header class="app-header">
+        <div class="brand">
+            <i class="fas fa-feather-alt"></i>
+            <span>Profil Saya</span>
+        </div>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Buka menu">
+            <i class="fas fa-bars"></i>
+        </button>
+    </header>
+
+    <!-- MENU OVERLAY -->
+    <div class="menu-overlay" id="menuOverlay">
+        <div class="menu-panel">
+            <button class="close-btn" id="closeMenuBtn" aria-label="Tutup menu">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="menu-title">Navigasi</div>
+            <div class="nav-list" id="navList">
+                <button class="nav-btn active" data-page="page1">
+                    <i class="fas fa-user"></i> Beranda
+                    <span class="badge">1</span>
+                </button>
+                <button class="nav-btn" data-page="page2">
+                    <i class="fas fa-heart"></i> My Love
+                    <span class="badge">2</span>
+                </button>
+                <button class="nav-btn" data-page="page3">
+                    <i class="fas fa-folder-open"></i> games
+                    <span class="badge">3</span>
+                </button>
+                <button class="nav-btn" data-page="page4">
+                    <i class="fas fa-images"></i> Halaman 4
+                    <span class="badge">4</span>
+                </button>
+                <button class="nav-btn" data-page="page5">
+                    <i class="fas fa-star"></i> Halaman 5
+                    <span class="badge">5</span>
+                </button>
+            </div>
+            <div style="margin-top: auto; font-size: 0.75rem; color: #94a3b8; padding-top: 20px; border-top: 1px solid #edf2f7;">
+                <i class="fas fa-chevron-left" style="margin-right: 6px;"></i> Tutup dengan klik di luar
+            </div>
+        </div>
+    </div>
+
+    <!-- KONTEN HALAMAN -->
+    <div class="pages-container">
+
+        <!-- ===== HALAMAN 1 : PROFIL (tetap) ===== -->
+        <section class="page active" id="page1">
+            <div class="hero-avatar">
+                <div class="avatar-circle">PK</div>
+                <div class="hero-title">
+                    <h1>Panji Kurnia</h1>
+                    <div class="sub">SMP LANGLANGBUANA 1 Bandung · VII</div>
+                </div>
+            </div>
+            <div class="hero-desc">
+                <p>
+                    <strong>Halo!</strong>Halo! Saya adalah seseorang yang memiliki ketertarikan besar terhadap teknologi, komputer, jaringan, dan dunia digital. Saya senang mempelajari hal-hal baru, mencoba berbagai teknologi, serta memahami bagaimana sebuah sistem bekerja.
+
+Saya juga memiliki minat dalam pemrograman, networking, AI, dan pengembangan teknologi. Bagi saya, belajar teknologi bukan hanya tentang teori, tetapi juga tentang mencoba, melakukan eksperimen, menemukan masalah, dan mencari solusi sendiri.
+
+Saya termasuk orang yang suka mengeksplorasi sesuatu secara langsung. Ketika menemukan masalah pada perangkat, jaringan, atau software, saya tertarik untuk mencari tahu penyebabnya dan mencoba memperbaikinya.
+
+Ke depannya, saya ingin terus mengembangkan kemampuan di bidang teknologi dan menjadi seseorang yang mampu menciptakan maupun memanfaatkan teknologi untuk menghasilkan sesuatu yang bermanfaat.
+
+"Keep learning, keep exploring, and keep building."
+                </p>
+            </div>
+            <div style="margin-top: 8px;">
+                <h3 style="font-weight: 500; font-size: 1.1rem; margin-bottom: 14px; display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-trophy" style="color: #f59e0b;"></i> Pencapaian
+                </h3>
+                <div class="achievement-grid">
+                    <a href="https://www.kalananti.id/competition-2023" target="_blank" class="achievement-card">
+                        <div class="ach-icon"><i class="fas fa-medal"></i></div>
+                        <div class="ach-title">Kalananti Coding Competition 2023</div>
+                        <div class="ach-desc">Top 10 Semifinalist — KLC 2023</div>
+                    </a>
+                    <a href="https://ionic.pens.ac.id/leaderboard-2023" target="_blank" class="achievement-card">
+                        <div class="ach-icon"><i class="fas fa-pen-fancy"></i></div>
+                        <div class="ach-title">IONIC — Internet of Things and Networking Competition</div>
+                        <div class="ach-desc">Silver Winner — Technology Competition (Team Category)</div>
+                    </a>
+                    <a href="https://isc-2023.fitalenta.co.id/?i=172614&utm" target="_blank" class="achievement-card">
+                        <div class="ach-icon"><i class="fas fa-palette"></i></div>
+                        <div class="ach-title">UNIPRO / UNIPRO Game 2D Competition 2023</div>
+                        <div class="ach-desc">Selected Participant — ISC 2023</div>
+                    </a>
+                    <a href="https://gdg.community.dev/events/details/google-gdg-on-campus-binus-university-online-jakarta-indonesia-presents-juara-vibe-coding-ai-ideas-amp-a-little-fun-with-tarot/" target="_blank" class="achievement-card">
+                        <div class="ach-icon"><i class="fas fa-graduation-cap"></i></div>
+                        <div class="ach-title">JuaraVibeCoding 2026</div>
+                        <div class="ach-desc">The Elite Architect (Top 100 Submissions)</div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== HALAMAN 2 : KONTEN DARI FILE KAMU (sudah digabung) ===== -->
+        <section class="page" id="page2">
+
+            <!-- ===== INI ADALAH SELURUH KONTEN DARI FILE index.html KAMU ===== -->
+            <!-- Saya ambil semua yang ada di dalam <body> (kecuali tag body) -->
+
+            <!-- Canvas untuk sakura -->
+            <canvas id="sakura-canvas"></canvas>
+
+            <!-- Section 1: Hero Welcome (dengan video) -->
+            <header class="h-screen relative flex items-center justify-center text-white overflow-hidden">
+                <video autoplay loop muted playsinline class="absolute top-0 left-0 w-full h-full object-cover z-[-1]">
+                    <source src="miaw.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+                <div class="absolute inset-0 bg-black bg-opacity-40"></div>
+                <div class="text-center z-10 p-4" data-aos="fade-in" data-aos-duration="1500">
+                    <h1 class="text-5xl md:text-7xl font-anime drop-shadow-lg">about kayla delisah</h1>
+                    <p class="mt-4 text-xl font-semibold">my bubub</p>
+                    <div id="countdown" class="mt-6 text-2xl font-semibold tracking-widest leading-relaxed"></div>
+                </div>
+            </header>
+
+            <!-- Section 3: Timeline -->
+            <section class="my-16 md:my-24">
+                <h2 class="text-4xl md:text-5xl font-anime text-center mb-12" data-aos="fade-up">Your Story Arc</h2>
+                <div class="space-y-16">
+                    <!-- Timeline Item 1 -->
+                    <div class="flex flex-col md:flex-row items-center gap-8" data-aos="fade-right">
+                        <img src="img/img1.png" alt="Add photo 1" class="w-full md:w-1/2 rounded-lg shadow-xl border-4 border-white">
+                        <div class="text-center md:text-left">
+                            <h3 class="text-2xl font-anime text-sakura">First foto</h3>
+                            <p class="mt-2 text-lg">Foto pertama yang dia berikan mungkin hanya sebuah gambar bagi dunia, tetapi bagiku, ia adalah awal dari sebuah kenangan yang perlahan menjadi begitu berarti.</p>
+                            <br>
+                        </div>
+                    </div>
+                    <!-- Timeline Item 2 -->
+                    <div class="flex flex-col md:flex-row-reverse items-center gap-8" data-aos="fade-left">
+                        <img src="img/img2.png" alt="Add photo 2" class="w-full md:w-1/2 rounded-lg shadow-xl border-4 border-white">
+                        <div class="text-center md:text-right">
+                            <h3 class="text-2xl font-anime text-sakura">Manusia berhati malaikat</h3>
+                            <p class="mt-2 text-lg">Di antara begitu banyak manusia yang hanya singgah, ada seseorang dengan hati sehangat cahaya tulus tanpa banyak kata, baik tanpa meminta balasan. Seolah Tuhan menitipkan sedikit sifat malaikat ke dalam dirinya, agar dunia terasa lebih lembut hanya dengan kehadirannya</p>
+                            <br>
+                        </div>
+                    </div>
+                    <!-- Timeline Item 3 -->
+                    <div class="flex flex-col md:flex-row items-center gap-8" data-aos="fade-right">
+                        <img src="img/img3.png" alt="Add photo 3" class="w-full md:w-1/2 rounded-lg shadow-xl border-4 border-white">
+                        <div class="text-center md:text-left">
+                            <h3 class="text-2xl font-anime text-sakura">Senyuman yang begitu hangat</h3>
+                            <p class="mt-2 text-lg">Entah bagaimana caranya, senyumnya selalu berhasil membuat dunia terasa sedikit lebih baik. Bukan karena senyumnya paling sempurna, tetapi karena ada rasa nyaman yang ikut tumbuh bersamanya. Mungkin itu alasan mengapa aku tidak pernah benar-benar bosan melihatnya karena yang kulihat bukan sekadar wajah, melainkan seseorang yang begitu berarti</p>
+                            <br>
+                        </div>
+                    </div>
+                    <!-- Timeline Item 4 -->
+                    <div class="flex flex-col md:flex-row-reverse items-center gap-8" data-aos="fade-left">
+                        <img src="img/img4.png" alt="Add photo 4" class="w-full md:w-1/2 rounded-lg shadow-xl border-4 border-white">
+                        <div class="text-center md:text-right">
+                            <h3 class="text-2xl font-anime text-sakura">Engkau yang pertama dan terakhir</h3>
+                            <p class="mt-2 text-lg">Engkau yang pertama, dan semoga menjadi yang terakhir. Bukan karena aku takut menemukan seseorang yang lebih baik, tetapi karena sejak mengenalmu, aku tak lagi ingin mencari. Di antara begitu banyak pertemuan yang mungkin terjadi dalam hidup, entah bagaimana semesta mempertemukan aku denganmu dan sejak saat itu, namamu terasa seperti tempat pulang yang ingin kujaga hingga akhir.</p>
+                            <br>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 4: Hall of Fame (scrolling) -->
+            <section class="my-16 md:my-24">
+                <h2 class="text-4xl md:text-5xl font-anime text-center mb-12" data-aos="fade-up">My bini gwej</h2>
+                <div class="relative">
+                    <button id="scroll-left-btn" class="absolute left-0 top-1/2 -translate-y-1/2 z-20 bg-white/80 hover:bg-white rounded-full p-2 shadow-md transition-opacity opacity-0 md:opacity-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-sakura" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+                    </button>
+                    <button id="scroll-right-btn" class="absolute right-0 top-1/2 -translate-y-1/2 z-20 bg-white/80 hover:bg-white rounded-full p-2 shadow-md transition-opacity opacity-0 md:opacity-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-sakura" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                    </button>
+                    <div id="hall-of-fame-scroller" class="flex overflow-x-auto scroll-smooth snap-x snap-mandatory scrollbar-hide p-4 -mx-4">
+                        <div class="flex snap-x snap-mandatory gap-8">
+                            <!-- Card 1 -->
+                            <div class="snap-center flex-shrink-0 w-10/12 sm:w-1/2 md:w-1/3 lg:w-1/4" data-aos="fade-up" data-aos-delay="100">
+                                <div class="bg-white p-6 rounded-lg shadow-lg text-center h-full">
+                                    <img src="img/Image1.png" alt="Photo 1" class="w-full h-80 object-cover rounded-md mb-4">
+                                    <h3 class="text-2xl font-anime text-sakura">Photo 1</h3>
+                                    <p class="mt-2">"lucuuu"</p>
+                                </div>
+                            </div>
+                            <!-- Card 2 -->
+                            <div class="snap-center flex-shrink-0 w-10/12 sm:w-1/2 md:w-1/3 lg:w-1/4" data-aos="fade-up" data-aos-delay="200">
+                                <div class="bg-white p-6 rounded-lg shadow-lg text-center h-full">
+                                    <img src="img/Image2.png" alt="Photo 2" class="w-full h-80 object-cover rounded-md mb-4">
+                                    <h3 class="text-2xl font-anime text-sakura">Photo 2</h3>
+                                    <p class="mt-2">"gemashhh"</p>
+                                </div>
+                            </div>
+                            <!-- Card 3 -->
+                            <div class="snap-center flex-shrink-0 w-10/12 sm:w-1/2 md:w-1/3 lg:w-1/4" data-aos="fade-up" data-aos-delay="300">
+                                <div class="bg-white p-6 rounded-lg shadow-lg text-center h-full">
+                                    <img src="img/Image3.png" alt="Photo 3" class="w-full h-80 object-cover rounded-md mb-4">
+                                    <h3 class="text-2xl font-anime text-sakura">Photo 3</h3>
+                                    <p class="mt-2">"pesekkkk"</p>
+                                </div>
+                            </div>
+                            <!-- Card 4 -->
+                            <div class="snap-center flex-shrink-0 w-10/12 sm:w-1/2 md:w-1/3 lg:w-1/4" data-aos="fade-up" data-aos-delay="400">
+                                <div class="bg-white p-6 rounded-lg shadow-lg text-center h-full">
+                                    <img src="img/Image4.png" alt="Photo 4" class="w-full h-80 object-cover rounded-md mb-4">
+                                    <h3 class="text-2xl font-anime text-sakura">Photo 4</h3>
+                                    <p class="mt-2">"my bini mbg"</p>
+                                </div>
+                            </div>
+                            <!-- Card 5 -->
+                            <div class="snap-center flex-shrink-0 w-10/12 sm:w-1/2 md:w-1/3 lg:w-1/4" data-aos="fade-up" data-aos-delay="500">
+                                <div class="bg-white p-6 rounded-lg shadow-lg text-center h-full">
+                                    <img src="img/Image05.png" alt="Photo 5" class="w-full h-80 object-cover rounded-md mb-4">
+                                    <h3 class="text-2xl font-anime text-sakura">Photo 5</h3>
+                                    <p class="mt-2">"luppp uuuu"</p>
+                                </div>
+                            </div>
+                            <!-- Card 6 -->
+                            <div class="snap-center flex-shrink-0 w-10/12 sm:w-1/2 md:w-1/3 lg:w-1/4" data-aos="fade-up" data-aos-delay="600">
+                                <div class="bg-white p-6 rounded-lg shadow-lg text-center h-full">
+                                    <img src="img/image6.png" alt="Photo 6" class="w-full h-80 object-cover rounded-md mb-4">
+                                    <h3 class="text-2xl font-anime text-sakura">Photo 6</h3>
+                                    <p class="mt-2">"Caption 6"</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 5: Gallery -->
+            <section class="my-16 md:my-24">
+                <h2 class="text-4xl md:text-5xl font-anime text-center mb-12" data-aos="fade-up">A Chapter Called You</h2>
+                <p class="text-center text-lg -mt-8 mb-12">(A Collection of Memories)</p>
+                <div id="lightgallery" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <a href="img/1.png" data-aos="zoom-in" class="block w-full h-48 md:h-64">
+                        <img src="img/1.png" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 1">
+                    </a>
+                    <a href="img/2.png" data-aos="zoom-in" data-aos-delay="100" class="block w-full h-48 md:h-64">
+                        <img src="img/2.png" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 2">
+                    </a>
+                    <a href="img/3.png" data-aos="zoom-in" data-aos-delay="200" class="block w-full h-48 md:h-64">
+                        <img src="img/3.png" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 3">
+                    </a>
+                    <a href="img/4.png" data-aos="zoom-in" data-aos-delay="300" class="block w-full h-48 md:h-64">
+                        <img src="img/4.png" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 4">
+                    </a>
+                    <a href="img/5.png" data-aos="zoom-in" data-aos-delay="400" class="block w-full h-48 md:h-64">
+                        <img src="img/5.png" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 5">
+                    </a>
+                    <a href="img/6.png" data-aos="zoom-in" data-aos-delay="500" class="block w-full h-48 md:h-64">
+                        <img src="img/6.png" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 6">
+                    </a>
+                    <a href="img/7.png" data-aos="zoom-in" data-aos-delay="600" class="block w-full h-48 md:h-64">
+                        <img src="img/7.png" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 7">
+                    </a>
+                    <a href="img/8.png" data-aos="zoom-in" data-aos-delay="700" class="block w-full h-48 md:h-64">
+                        <img src="img/8.png" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 8">
+                    </a>
+                    <a href="img/9.png" data-aos="zoom-in" data-aos-delay="800" class="block w-full h-48 md:h-64">
+                        <img src="img/9.png" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 9">
+                    </a>
+                    <a href="img/10.png" data-aos="zoom-in" data-aos-delay="900" class="block w-full h-48 md:h-64">
+                        <img src="img/10.png" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 10">
+                    </a>
+                    <a href="img/11.png" data-aos="zoom-in" data-aos-delay="1000" class="block w-full h-48 md:h-64">
+                        <img src="img/11.png" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 11">
+                    </a>
+                    <a href="img/12.png" data-aos="zoom-in" data-aos-delay="1100" class="block w-full h-48 md:h-64">
+                        <img src="img/12.png" class="rounded-lg shadow-lg hover:scale-105 transition-transform duration-300 w-full h-full object-cover border-4 border-white" alt="Memory 12">
+                    </a>
+                </div>
+            </section>
+
+            <!-- Section 6: Finale -->
+            <section class="my-16 md:my-24" data-aos="fade-up">
+                <h2 class="text-4xl md:text-5xl font-anime text-center mb-4">Jika keindahan bisa menjelma menjadi manusia, mungkin ia akan memiliki senyumnya, ketulusan hatinya, dan cara sederhana dirinya membuat seseorang merasa begitu berarti</h2>
+                <div class="max-w-4xl mx-auto rounded-lg shadow-2xl overflow-hidden bg-navy">
+                    <!-- isi bisa ditambah -->
+                </div>
+            </section>
+
+            <!-- Footer dari file kamu -->
+            <footer class="bg-navy text-white p-8 text-center">
+                <p>I love you Kayla Delisah.</p>
+                <p class="text-sm opacity-70 mt-2">Hope you liked it...</p>
+            </footer>
+
+            <!-- ===== AKHIR KONTEN FILE KAMU ===== -->
+
+        </section>
+
+        <!-- ===== HALAMAN 3 ===== -->
+<section class="page" id="page3">
+    <!-- Kotak Utama (Klik untuk membuka daftar game) -->
+    <div onclick="openMenu()" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:48px 20px 32px; background:#fafcfd; border-radius:32px; border:1.5px dashed #dce2ea; min-height:300px; cursor:pointer;">
+        <div style="font-size:3.2rem; color:#b9c7da; margin-bottom:16px;"><i class="fas fa-folder-open"></i></div>
+        <h3 style="font-weight:500; font-size:1.3rem; color:#0f172a; margin-bottom:6px;">Pencet bagian manapun</h3>
+        <p style="color:#64748b; max-width:280px; font-size:0.95rem;">Pilih Game</p>
+    </div>
+</section>
+
+<!-- POP-UP MENU DAFTAR GAME -->
+<div id="menuModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.6); backdrop-filter:blur(4px); align-items:center; justify-content:center; z-index:999;">
+    <div style="background:#ffffff; padding:28px; border-radius:24px; text-align:center; max-width:360px; width:90%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);">
+        <div style="font-size:2.5rem; color:#0f172a; margin-bottom:8px;"><i class="fas fa-gamepad"></i></div>
+        <h3 style="margin-bottom:6px; color:#0f172a; font-size:1.25rem;">Pilih Game</h3>
+        <p style="color:#64748b; font-size:0.85rem; margin-bottom:20px;">Silakan pilih game yang mau kamu mainkan:</p>
+        
+        <!-- DAFTAR GAME -->
+        <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px;">
+            <!-- Game 1 -->
+            <a href="games/index2.html" style="padding:12px 16px; background:#f8fafc; color:#0f172a; border:1px solid #e2e8f0; text-decoration:none; border-radius:12px; font-weight:500; display:flex; align-items:center; justify-content:space-between; transition:0.2s;">
+                <span>🎮 Game 1</span>
+                <i class="fas fa-chevron-right" style="font-size:0.8rem; color:#94a3b8;"></i>
+            </a>
+
+            <!-- Game 2 -->
+            <a href="games2/index2.html" style="padding:12px 16px; background:#f8fafc; color:#0f172a; border:1px solid #e2e8f0; text-decoration:none; border-radius:12px; font-weight:500; display:flex; align-items:center; justify-content:space-between; transition:0.2s;">
+                <span>🕹️ Game 2</span>
+                <i class="fas fa-chevron-right" style="font-size:0.8rem; color:#94a3b8;"></i>
+            </a>
+
+            <!-- Game 3 -->
+            <a href="games/game3.html" style="padding:12px 16px; background:#f8fafc; color:#0f172a; border:1px solid #e2e8f0; text-decoration:none; border-radius:12px; font-weight:500; display:flex; align-items:center; justify-content:space-between; transition:0.2s;">
+                <span>🎲 Game 3</span>
+                <i class="fas fa-chevron-right" style="font-size:0.8rem; color:#94a3b8;"></i>
+            </a>
+        </div>
+
+        <!-- Tombol Tutup -->
+        <button onclick="closeMenu()" style="width:100%; padding:10px; background:#f1f5f9; color:#475569; border:none; border-radius:12px; cursor:pointer; font-weight:500;">Tutup</button>
+    </div>
+</div>
+        <!-- ===== HALAMAN 4 ===== -->
+        <section class="page" id="page4">
+            <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:48px 20px 32px; background:#fafcfd; border-radius:32px; border:1.5px dashed #dce2ea; min-height:300px;">
+                <div style="font-size:3.2rem; color:#b9c7da; margin-bottom:16px;"><i class="fas fa-images"></i></div>
+                <h3 style="font-weight:500; font-size:1.3rem; color:#0f172a; margin-bottom:6px;">Halaman 4</h3>
+                <p style="color:#64748b; max-width:280px; font-size:0.95rem;">skibidi toilet.</p>
+            </div>
+        </section>
+
+        <!-- ===== HALAMAN 5 ===== -->
+        <section class="page" id="page5">
+            <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:48px 20px 32px; background:#fafcfd; border-radius:32px; border:1.5px dashed #dce2ea; min-height:300px;">
+                <div style="font-size:3.2rem; color:#b9c7da; margin-bottom:16px;"><i class="fas fa-star"></i></div>
+                <h3 style="font-weight:500; font-size:1.3rem; color:#0f172a; margin-bottom:6px;">Halaman 5</h3>
+                <p style="color:#64748b; max-width:280px; font-size:0.95rem;">bau</p>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<!-- ===== SCRIPT UNTUK NAVIGASI (dari file utama) ===== -->
+<script>
+    (function() {
+        const overlay = document.getElementById('menuOverlay');
+        const hamburger = document.getElementById('hamburgerBtn');
+        const closeBtn = document.getElementById('closeMenuBtn');
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const pages = document.querySelectorAll('.page');
+
+        function openMenu() {
+            overlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeMenu() {
+            overlay.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        hamburger.addEventListener('click', openMenu);
+        closeBtn.addEventListener('click', closeMenu);
+        overlay.addEventListener('click', function(e) {
+            if (e.target === overlay) closeMenu();
+        });
+
+        navBtns.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                const pageId = this.dataset.page;
+                if (!pageId) return;
+                pages.forEach(p => p.classList.remove('active'));
+                const target = document.getElementById(pageId);
+                if (target) target.classList.add('active');
+                navBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                closeMenu();
+                if (history.pushState) {
+                    history.pushState(null, '', '#' + pageId);
+                }
+            });
+        });
+
+        // Hash check
+        const hash = window.location.hash.replace('#', '');
+        if (hash && document.getElementById(hash)) {
+            const targetBtn = Array.from(navBtns).find(b => b.dataset.page === hash);
+            if (targetBtn) targetBtn.click();
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && overlay.classList.contains('open')) closeMenu();
+        });
+    })();
+</script>
+
+<!-- ===== SCRIPT DARI FILE KAMU (AOS, LightGallery, dll) ===== -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.1/lightgallery.min.js"></script>
+<script src="script.js"></script>
+
+<!-- Inisialisasi AOS (harus dipanggil) -->
+<script>
+    AOS.init({
+        duration: 1000,
+        once: true,
+    });
+    // Inisialisasi lightGallery jika ada
+    if (document.getElementById('lightgallery')) {
+        lightGallery(document.getElementById('lightgallery'), {
+            selector: 'a',
+            thumbnail: true,
+        });
+    }
+</script>
+
+</body>
+</html>
