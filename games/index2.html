@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pac-Man Mobile - Virtual Analog Joystick</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            background: #00000a;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .title {
+            font-size: 1.4rem;
+            color: #ffd700;
+            letter-spacing: 2px;
+            font-weight: 900;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .scoreboard {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .badge {
+            background: #111e38;
+            padding: 4px 12px;
+            border-radius: 15px;
+            border: 1px solid #00f0ff;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .restart-btn {
+            background: #ffd700;
+            color: #000;
+            border: none;
+            padding: 5px 14px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+        }
+
+        canvas {
+            border: 2px solid #00f0ff;
+            border-radius: 8px;
+            background: #000;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+            max-height: 52vh;
+            max-width: 95vw;
+            object-fit: contain;
+        }
+
+        /* AREA CONTROLLER / JOYSTICK - SELALU MUNCUL DI BAWAH */
+        .controller-area {
+            width: 100%;
+            height: 180px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            background: rgba(255, 255, 255, 0.02);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .joystick-outer {
+            width: 140px;
+            height: 140px;
+            background: rgba(0, 240, 255, 0.08);
+            border: 3px solid #00f0ff;
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.2), inset 0 0 15px rgba(0, 240, 255, 0.1);
+        }
+
+        .joystick-inner {
+            width: 55px;
+            height: 55px;
+            background: radial-gradient(circle at 35% 35%, #ffe600, #ff8800);
+            border-radius: 50%;
+            position: absolute;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.9);
+            transform: translate(0px, 0px);
+            transition: transform 0.05s ease-out;
+        }
+
+        .joystick-arrows {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .arrow {
+            position: absolute;
+            color: rgba(0, 240, 255, 0.6);
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .arrow.up { top: 6px; left: 50%; transform: translateX(-50%); }
+        .arrow.down { bottom: 6px; left: 50%; transform: translateX(-50%); }
+        .arrow.left { left: 6px; top: 50%; transform: translateY(-50%); }
+        .arrow.right { right: 6px; top: 50%; transform: translateY(-50%); }
+
+        .hint {
+            font-size: 0.7rem;
+            color: #8a99ad;
+            margin-bottom: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="title">PAC-MAN JOYSTICK</div>
+        <div class="scoreboard">
+            <div class="badge">Score: <span id="score">0</span></div>
+            <div class="badge">Lives: <span id="lives">3</span></div>
+            <button id="restartBtn" class="restart-btn">RESET</button>
+        </div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="hint">Geser Analog di Bawah atau Gunakan Keyboard</div>
+
+    <!-- VIRTUAL JOYSTICK AREA -->
+    <div class="controller-area" id="touchZone">
+        <div class="joystick-outer" id="joyOuter">
+            <div class="joystick-arrows">
+                <span class="arrow up">▲</span>
+                <span class="arrow down">▼</span>
+                <span class="arrow left">◀</span>
+                <span class="arrow right">▶</span>
+            </div>
+            <div class="joystick-inner" id="joyInner"></div>
+        </div>
+    </div>
+
+<script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const tileSize = 16;
+    const corridorTile = 20;
+    const cols = 28;
+    const rows = 31;
+
+    canvas.width = cols * corridorTile;
+    canvas.height = rows * corridorTile;
+
+    const levelLayout = [
+        "1111111111111111111111111111",
+        "1222222222112222222222222221",
+        "1211112112112112112111112121",
+        "1311112112112112112111112131",
+        "1222222222222222222222222221",
+        "1211112111112111112111112121",
+        "1222222112222222211222222221",
+        "1111112112111112112111111111",
+        "0000012112110002112110000000",
+        "1111112112111112112111111111",
+        "1222222222222112222222222221",
+        "1211112111112111112111112121",
+        "1222212222222222222222122221",
+        "1111212111110001111122111111",
+        "0000212110000000000122110000",
+        "1111212110111111101122111111",
+        "1222222220222222202222222221",
+        "1211112112111112112111112121",
+        "1222222112222222211222222221",
+        "1111112112111112112111111111",
+        "0000012112110002112110000000",
+        "1111112112111112112111111111",
+        "1222222222222222222222222221",
+        "1211112111112111112111112121",
+        "1311112222222112222222112131",
+        "1222222111112111111122222221",
+        "1111112112222222212111111111",
+        "1222222222112222112222222221",
+        "1211111112112112111111112121",
+        "1222222222222222222222222221",
+        "1111111111111111111111111111"
+    ];
+
+    let map = [];
+    let pellets = 0;
+    let score = 0;
+    let lives = 3;
+    let gameOver = false;
+    let lastTime = 0;
+    let gameTime = 0;
+
+    const pacman = { x: 1, y: 29, dirX: 0, dirY: 0, nextX: 0, nextY: 0, speed: 7.5 };
+    const ghosts = [
+        { x: 13, y: 14, dirX: 1, dirY: 0, color: "#ff4b4b" },
+        { x: 14, y: 14, dirX: -1, dirY: 0, color: "#4bc6ff" }
+    ];
+
+    function initGame() {
+        map = [];
+        pellets = 0;
+        for (let r = 0; r < rows; r++) {
+            let row = [];
+            for (let c = 0; c < cols; c++) {
+                let v = Number(levelLayout[r][c]);
+                if (v === 2 || v === 3) pellets++;
+                row.push(v);
+            }
+            map.push(row);
+        }
+        resetPositions();
+    }
+
+    function resetPositions() {
+        pacman.x = 1; pacman.y = 29;
+        pacman.dirX = 0; pacman.dirY = 0;
+        pacman.nextX = 0; pacman.nextY = 0;
+        ghosts[0].x = 13; ghosts[0].y = 14; ghosts[0].dirX = 1; ghosts[0].dirY = 0;
+        ghosts[1].x = 14; ghosts[1].y = 14; ghosts[1].dirX = -1; ghosts[1].dirY = 0;
+    }
+
+    function isWall(c, r) {
+        if (r < 0 || r >= rows || c < 0 || c >= cols) return true;
+        return map[r][c] === 1;
+    }
+
+    function setDir(dx, dy) {
+        pacman.nextX = dx;
+        pacman.nextY = dy;
+    }
+
+    function updatePacman(dt) {
+        const cCol = Math.round(pacman.x);
+        const cRow = Math.round(pacman.y);
+        const aligned = Math.abs(pacman.x - cCol) < 0.35 && Math.abs(pacman.y - cRow) < 0.35;
+
+        if (aligned || (pacman.dirX === 0 && pacman.dirY === 0)) {
+            if (!isWall(cCol + pacman.nextX, cRow + pacman.nextY)) {
+                pacman.dirX = pacman.nextX;
+                pacman.dirY = pacman.nextY;
+            }
+        }
+
+        let newX = pacman.x + pacman.dirX * pacman.speed * dt;
+        let newY = pacman.y + pacman.dirY * pacman.speed * dt;
+
+        if (newX < 0) newX = cols - 1;
+        if (newX >= cols) newX = 0;
+
+        const nCol = Math.round(newX);
+        const nRow = Math.round(newY);
+
+        if (isWall(nCol, nRow)) {
+            pacman.x = nCol - pacman.dirX;
+            pacman.y = nRow - pacman.dirY;
+            pacman.dirX = 0;
+            pacman.dirY = 0;
+            return;
+        }
+
+        pacman.x = newX;
+        pacman.y = newY;
+
+        const col = Math.round(pacman.x);
+        const row = Math.round(pacman.y);
+        if (map[row] && map[row][col] > 1) {
+            score += map[row][col] === 2 ? 10 : 50;
+            map[row][col] = 0;
+            pellets--;
+            document.getElementById("score").textContent = score;
+        }
+    }
+
+    function updateGhosts(dt) {
+        ghosts.forEach(g => {
+            let nX = g.x + g.dirX * 5.5 * dt;
+            let nY = g.y + g.dirY * 5.5 * dt;
+            let nc = Math.round(nX);
+            let nr = Math.round(nY);
+
+            if (isWall(nc, nr)) {
+                let dirs = [{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}];
+                let valid = dirs.filter(d => !(d.x === -g.dirX && d.y === -g.dirY));
+                let choice = valid[Math.floor(Math.random() * valid.length)];
+                g.dirX = choice.x;
+                g.dirY = choice.y;
+            } else {
+                g.x = nX; g.y = nY;
+            }
+
+            // Hit check
+            if (Math.hypot(g.x - pacman.x, g.y - pacman.y) < 0.6) {
+                lives--;
+                document.getElementById("lives").textContent = lives;
+                if (lives <= 0) {
+                    gameOver = true;
+                    alert("GAME OVER!");
+                }
+                resetPositions();
+            }
+        });
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                let x = c * corridorTile;
+                let y = r * corridorTile;
+                if (map[r][c] === 1) {
+                    ctx.fillStyle = "#001b4d";
+                    ctx.fillRect(x + 2, y + 2, 16, 16);
+                    ctx.strokeStyle = "#00f0ff";
+                    ctx.strokeRect(x + 3, y + 3, 14, 14);
+                } else if (map[r][c] === 2) {
+                    ctx.fillStyle = "#ffd700";
+                    ctx.beginPath();
+                    ctx.arc(x + 10, y + 10, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (map[r][c] === 3) {
+                    ctx.fillStyle = "#ffd700";
+                    ctx.beginPath();
+                    ctx.arc(x + 10, y + 10, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        // Pacman
+        let px = pacman.x * corridorTile + 10;
+        let py = pacman.y * corridorTile + 10;
+        let rot = pacman.dirX === 1 ? 0 : pacman.dirX === -1 ? Math.PI : pacman.dirY === -1 ? -Math.PI/2 : Math.PI/2;
+        let m = 0.08 + 0.25 * (0.5 + 0.5 * Math.sin(gameTime * 15));
+        ctx.fillStyle = "#ffd700";
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.arc(px, py, 11, rot + m, rot + Math.PI * 2 - m);
+        ctx.fill();
+
+        // Ghosts
+        ghosts.forEach(g => {
+            let gx = Math.round(g.x) * corridorTile + 10;
+            let gy = Math.round(g.y) * corridorTile + 10;
+            ctx.fillStyle = g.color;
+            ctx.beginPath();
+            ctx.arc(gx, gy, 11, Math.PI, 0);
+            ctx.lineTo(gx + 11, gy + 11);
+            ctx.lineTo(gx - 11, gy + 11);
+            ctx.fill();
+        });
+    }
+
+    function loop(t) {
+        if (!lastTime) lastTime = t;
+        let dt = (t - lastTime) / 1000;
+        lastTime = t;
+        gameTime = t / 1000;
+
+        if (!gameOver) {
+            updatePacman(dt);
+            updateGhosts(dt);
+        }
+
+        draw();
+        requestAnimationFrame(loop);
+    }
+
+    // --- LOGIKA VIRTUAL ANALOG JOYSTICK (DIJAMIN RESPONSIF) ---
+    const touchZone = document.getElementById("touchZone");
+    const joyOuter = document.getElementById("joyOuter");
+    const joyInner = document.getElementById("joyInner");
+
+    let dragging = false;
+    let touchId = null;
+
+    function handleStart(e) {
+        e.preventDefault();
+        let t = e.changedTouches ? e.changedTouches[0] : e;
+        touchId = t.identifier !== undefined ? t.identifier : 'mouse';
+        dragging = true;
+        moveJoystick(t.clientX, t.clientY);
+    }
+
+    function handleMove(e) {
+        if (!dragging) return;
+        e.preventDefault();
+        let touches = e.changedTouches ? e.changedTouches : [e];
+        for (let i = 0; i < touches.length; i++) {
+            let t = touches[i];
+            if (t.identifier === touchId || touchId === 'mouse') {
+                moveJoystick(t.clientX, t.clientY);
+                break;
+            }
+        }
+    }
+
+    function handleEnd(e) {
+        if (!dragging) return;
+        dragging = false;
+        touchId = null;
+        joyInner.style.transform = "translate(0px, 0px)";
+    }
+
+    function moveJoystick(clientX, clientY) {
+        let rect = joyOuter.getBoundingClientRect();
+        let centerX = rect.left + rect.width / 2;
+        let centerY = rect.top + rect.height / 2;
+
+        let dx = clientX - centerX;
+        let dy = clientY - centerY;
+        let dist = Math.hypot(dx, dy);
+        let maxDist = 40;
+
+        if (dist > maxDist) {
+            let angle = Math.atan2(dy, dx);
+            dx = Math.cos(angle) * maxDist;
+            dy = Math.sin(angle) * maxDist;
+        }
+
+        joyInner.style.transform = `translate(${dx}px, ${dy}px)`;
+
+        // Deteksi Arah Dorongan
+        if (dist > 10) {
+            if (Math.abs(dx) > Math.abs(dy)) {
+                if (dx > 0) setDir(1, 0);  // KANAN
+                else setDir(-1, 0);       // KIRI
+            } else {
+                if (dy > 0) setDir(0, 1);  // BAWAH
+                else setDir(0, -1);       // ATAS
+            }
+        }
+    }
+
+    // Event Listener Touch & Mouse
+    touchZone.addEventListener("touchstart", handleStart, { passive: false });
+    window.addEventListener("touchmove", handleMove, { passive: false });
+    window.addEventListener("touchend", handleEnd);
+
+    // Support Mouse di Laptop untuk test joystick
+    joyOuter.addEventListener("mousedown", handleStart);
+    window.addEventListener("mousemove", handleMove);
+    window.addEventListener("mouseup", handleEnd);
+
+    // Support Keyboard
+    window.addEventListener("keydown", e => {
+        if (e.key === "ArrowUp" || e.key === "w") setDir(0, -1);
+        if (e.key === "ArrowDown" || e.key === "s") setDir(0, 1);
+        if (e.key === "ArrowLeft" || e.key === "a") setDir(-1, 0);
+        if (e.key === "ArrowRight" || e.key === "d") setDir(1, 0);
+    });
+
+    document.getElementById("restartBtn").onclick = () => {
+        score = 0; lives = 3; gameOver = false;
+        document.getElementById("score").textContent = score;
+        document.getElementById("lives").textContent = lives;
+        initGame();
+    };
+
+    initGame();
+    requestAnimationFrame(loop);
+</script>
+</body>
+</html>
